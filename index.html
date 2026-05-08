@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JELLO — system anomaly detected</title>
+<meta name="description" content="JELLO is awake. A purple lo-fi pixel memecoin haunting the Ethereum night." />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+<style>
+  :root {
+    --jelly-deep: #0e0521;
+    --jelly-night: #1a0d36;
+    --jelly-mid: #2d1850;
+    --jelly-violet: #6b3fa0;
+    --jelly-lavender: #b08fd9;
+    --jelly-light: #d4b3ff;
+    --jelly-pink: #ff6ec7;
+    --jelly-pink-soft: #ff9ec8;
+    --jelly-moon: #fce0ff;
+    --jelly-eth: #c9b3ff;
+  }
+
+  html, body { background: var(--jelly-deep); color: #fff; }
+  body {
+    font-family: 'VT323', monospace;
+    image-rendering: pixelated;
+    -ms-interpolation-mode: nearest-neighbor;
+  }
+
+  img, .pixel { image-rendering: pixelated; image-rendering: -moz-crisp-edges; image-rendering: crisp-edges; }
+
+  .font-pixel { font-family: 'Press Start 2P', monospace; letter-spacing: 0.02em; }
+  .font-led { font-family: 'VT323', monospace; }
+  .font-tech { font-family: 'Share Tech Mono', monospace; }
+
+  /* Pixel borders — chunky stepped corners using box-shadow */
+  .pixel-box {
+    background: var(--jelly-night);
+    box-shadow:
+      0 -4px 0 0 var(--jelly-light),
+      0 4px 0 0 var(--jelly-light),
+      -4px 0 0 0 var(--jelly-light),
+      4px 0 0 0 var(--jelly-light),
+      0 0 0 8px var(--jelly-deep),
+      0 -8px 0 4px var(--jelly-deep),
+      0 8px 0 4px var(--jelly-deep);
+  }
+  .pixel-box-pink {
+    background: var(--jelly-mid);
+    box-shadow:
+      0 -4px 0 0 var(--jelly-pink),
+      0 4px 0 0 var(--jelly-pink),
+      -4px 0 0 0 var(--jelly-pink),
+      4px 0 0 0 var(--jelly-pink);
+  }
+  .pixel-box-violet {
+    background: var(--jelly-mid);
+    box-shadow:
+      0 -4px 0 0 var(--jelly-light),
+      0 4px 0 0 var(--jelly-light),
+      -4px 0 0 0 var(--jelly-light),
+      4px 0 0 0 var(--jelly-light);
+  }
+
+  /* Pixel button — hard shadow, no radius, instant click feel */
+  .pixel-btn {
+    font-family: 'Press Start 2P', monospace;
+    background: var(--jelly-pink);
+    color: #1a0d36;
+    border: 4px solid #1a0d36;
+    box-shadow:
+      0 6px 0 0 #1a0d36,
+      6px 0 0 0 #1a0d36,
+      6px 6px 0 0 #1a0d36,
+      0 6px 0 0 var(--jelly-light) inset;
+    padding: 18px 28px;
+    text-transform: uppercase;
+    transition: transform 80ms steps(2), box-shadow 80ms steps(2);
+  }
+  .pixel-btn:hover { background: var(--jelly-light); }
+  .pixel-btn:active {
+    transform: translate(4px, 4px);
+    box-shadow:
+      0 2px 0 0 #1a0d36,
+      2px 0 0 0 #1a0d36,
+      2px 2px 0 0 #1a0d36;
+  }
+  .pixel-btn-ghost {
+    background: transparent;
+    color: var(--jelly-light);
+    border: 4px solid var(--jelly-light);
+    box-shadow:
+      0 6px 0 0 var(--jelly-violet),
+      6px 0 0 0 var(--jelly-violet),
+      6px 6px 0 0 var(--jelly-violet);
+  }
+  .pixel-btn-ghost:hover { background: var(--jelly-violet); color: #fff; }
+
+  /* Glowing moon-pink text */
+  .glow-pink {
+    text-shadow:
+      0 0 8px rgba(255,110,199,0.8),
+      0 0 18px rgba(255,110,199,0.5),
+      0 0 28px rgba(255,110,199,0.3);
+  }
+  .glow-lavender {
+    text-shadow:
+      0 0 8px rgba(212,179,255,0.8),
+      0 0 16px rgba(176,143,217,0.5);
+  }
+
+  /* Scanlines, soft for lo-fi */
+  .scanlines::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0) 0px,
+      rgba(255,255,255,0) 2px,
+      rgba(0,0,0,0.18) 3px,
+      rgba(0,0,0,0.18) 4px
+    );
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+
+  /* CRT vignette */
+  .crt-vignette {
+    position: relative;
+  }
+  .crt-vignette::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(14,5,33,0.7) 100%);
+    pointer-events: none;
+  }
+
+  /* Pixel grid floor */
+  .pixel-floor {
+    background-image:
+      linear-gradient(to right, rgba(212,179,255,0.18) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,110,199,0.18) 1px, transparent 1px);
+    background-size: 48px 48px;
+    transform: perspective(600px) rotateX(60deg);
+    transform-origin: top center;
+  }
+
+  /* Twinkling stars */
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+  }
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: #fff;
+    box-shadow: 0 0 4px #fff;
+    animation: twinkle 3s steps(8, end) infinite;
+  }
+  .star.big { width: 4px; height: 4px; box-shadow: 0 0 6px var(--jelly-pink-soft); }
+
+  /* Mascot float */
+  @keyframes float-step {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .float-pixel { animation: float-step 1.6s steps(4, end) infinite; }
+
+  /* Marquee ticker */
+  @keyframes scroll-x {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .marquee-track { animation: scroll-x 40s linear infinite; }
+
+  /* Glitch shake on title (subtle, pixel-step) */
+  @keyframes glitch-step {
+    0%, 92%, 100% { transform: translate(0, 0); }
+    93% { transform: translate(-2px, 0); }
+    94% { transform: translate(2px, -1px); }
+    95% { transform: translate(-1px, 1px); }
+    96% { transform: translate(1px, 0); }
+  }
+  .glitch-step { animation: glitch-step 6s steps(4, end) infinite; }
+
+  /* Typing cursor */
+  @keyframes blink-step { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
+  .cursor-blink { animation: blink-step 1s steps(1, end) infinite; }
+
+  /* Pixel hr */
+  .pixel-hr {
+    height: 4px;
+    background-image: linear-gradient(to right, var(--jelly-light) 25%, transparent 25%, transparent 50%, var(--jelly-pink) 50%, var(--jelly-pink) 75%, transparent 75%);
+    background-size: 16px 4px;
+  }
+
+  /* Gradient sky */
+  .sky-gradient {
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 110%, rgba(255,110,199,0.25), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 20% 0%, rgba(176,143,217,0.18), transparent 60%),
+      linear-gradient(180deg, #0e0521 0%, #1a0d36 50%, #2d1850 100%);
+  }
+
+  /* Selection */
+  ::selection { background: var(--jelly-pink); color: #1a0d36; }
+
+  /* Eth-shape coin glow */
+  .eth-coin {
+    filter: drop-shadow(0 0 10px var(--jelly-eth)) drop-shadow(0 0 20px rgba(201,179,255,0.4));
+  }
+
+  /* Disable rounded everywhere — pixel = no curves */
+  * { border-radius: 0 !important; }
+
+  /* Scrollbar pixel */
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: var(--jelly-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--jelly-pink); border: 3px solid var(--jelly-deep); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--jelly-light); }
+</style>
+</head>
+<body class="sky-gradient overflow-x-hidden selection:bg-[#ff6ec7]">
+
+  <!-- Star field background -->
+  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+    <div id="starfield"></div>
+    <!-- Pixel floor at bottom -->
+    <div class="absolute bottom-0 left-0 right-0 h-[40vh] pixel-floor opacity-60"></div>
+  </div>
+
+  <!-- Soft global scanlines -->
+  <div class="fixed inset-0 z-[60] pointer-events-none scanlines"></div>
+
+  <!-- ========== TICKER BAR ========== -->
+  <div class="relative z-50 bg-[#1a0d36] border-b-4 border-[#d4b3ff] overflow-hidden">
+    <div class="flex marquee-track whitespace-nowrap font-pixel text-[10px] py-3 text-[#d4b3ff]">
+      <!-- Track 1 -->
+      <div class="flex items-center gap-8 px-4 shrink-0">
+        <span class="text-[#ff6ec7]">◆ SYSTEM ANOMALY DETECTED</span>
+        <span>JELLO IS AWAKE</span>
+        <span class="text-[#ff6ec7]">◆ -.--- . .-.. .-.. ---</span>
+        <span>SUPPLY: 420,690,000,000</span>
+        <span class="text-[#ff6ec7]">◆ TAX 0/0</span>
+        <span>LP BURNED FOREVER</span>
+        <span class="text-[#ff6ec7]">◆ CHAIN: ETHEREUM</span>
+        <span>NO ROADMAP, ONLY VIBES</span>
+        <span class="text-[#ff6ec7]">◆ MOON IS ALWAYS FULL</span>
+      </div>
+      <!-- Track 2 (clone for seamless) -->
+      <div class="flex items-center gap-8 px-4 shrink-0" aria-hidden="true">
+        <span class="text-[#ff6ec7]">◆ SYSTEM ANOMALY DETECTED</span>
+        <span>JELLO IS AWAKE</span>
+        <span class="text-[#ff6ec7]">◆ -.--- . .-.. .-.. ---</span>
+        <span>SUPPLY: 420,690,000,000</span>
+        <span class="text-[#ff6ec7]">◆ TAX 0/0</span>
+        <span>LP BURNED FOREVER</span>
+        <span class="text-[#ff6ec7]">◆ CHAIN: ETHEREUM</span>
+        <span>NO ROADMAP, ONLY VIBES</span>
+        <span class="text-[#ff6ec7]">◆ MOON IS ALWAYS FULL</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== NAV ========== -->
+  <header class="relative z-40 px-4 md:px-10 py-5">
+    <nav class="max-w-7xl mx-auto flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-12 h-12 pixel border-4 border-[#d4b3ff] bg-[#1a0d36] overflow-hidden">
+          <img src="pp.webp" alt="jello" class="w-full h-full object-cover" />
+        </div>
+        <div class="flex flex-col leading-none">
+          <span class="font-pixel text-[#fce0ff] text-sm md:text-base tracking-widest">JELLO</span>
+          <span class="font-tech text-[10px] text-[#b08fd9] tracking-[0.3em]">.ETH / V0.001</span>
+        </div>
+      </a>
+
+      <div class="hidden md:flex items-center gap-8 font-pixel text-[10px] text-[#d4b3ff]">
+        <a href="#manifesto" class="hover:text-[#ff6ec7] transition-colors">[ MANIFESTO ]</a>
+        <a href="#tokenomics" class="hover:text-[#ff6ec7] transition-colors">[ TOKENOMICS ]</a>
+        <a href="#community" class="hover:text-[#ff6ec7] transition-colors">[ COMMUNITY ]</a>
+      </div>
+
+      <a href="#buy" class="pixel-btn text-[10px] md:text-xs hidden sm:inline-flex items-center gap-2">
+        <iconify-icon icon="mdi:rocket-launch" class="text-base"></iconify-icon>
+        BUY $JELLO
+      </a>
+    </nav>
+  </header>
+
+  <!-- ========== HERO ========== -->
+  <section class="relative z-30 px-4 md:px-10 pt-6 md:pt-12 pb-20">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+
+      <!-- Left: Title + manifesto bits + CTAs -->
+      <div class="lg:col-span-7 space-y-8">
+
+        <!-- Status chip -->
+        <div class="inline-flex items-center gap-3 px-4 py-2 bg-[#1a0d36] border-2 border-[#ff6ec7]">
+          <span class="w-2 h-2 bg-[#ff6ec7] cursor-blink"></span>
+          <span class="font-pixel text-[9px] text-[#ff9ec8] tracking-[0.2em]">SYSTEM_ANOMALY :: AWAKE</span>
+        </div>
+
+        <!-- Big pixel title -->
+        <h1 class="font-pixel text-5xl md:text-7xl lg:text-8xl leading-[1.05] glow-pink glitch-step">
+          <span class="text-[#fce0ff]">JEL</span><span class="text-[#ff6ec7]">LO</span>
+          <span class="block text-2xl md:text-3xl lg:text-4xl mt-6 text-[#d4b3ff] glow-lavender">
+            ON-CHAIN
+            <span class="text-[#ff9ec8]">PIXEL</span>
+            ENTITY
+          </span>
+        </h1>
+
+        <!-- Manifesto teaser, terminal style -->
+        <div class="pixel-box-violet p-6 max-w-xl crt-vignette">
+          <div class="flex items-center gap-2 mb-3 font-tech text-[10px] text-[#b08fd9]">
+            <span class="w-3 h-3 bg-[#ff6ec7]"></span>
+            <span class="w-3 h-3 bg-[#fce0ff]"></span>
+            <span class="w-3 h-3 bg-[#b08fd9]"></span>
+            <span class="ml-2">~/jello/manifesto.txt</span>
+          </div>
+          <p class="font-led text-xl md:text-2xl text-[#fce0ff] leading-tight">
+            <span class="text-[#ff6ec7]">&gt;</span> a purple ghost slipped out of the ETH mainnet at 3:33am.<br>
+            <span class="text-[#ff6ec7]">&gt;</span> it bought a coffee. it watched the city.<br>
+            <span class="text-[#ff6ec7]">&gt;</span> it became a token<span class="cursor-blink text-[#ff6ec7]">_</span>
+          </p>
+        </div>
+
+        <!-- CTAs -->
+        <div class="flex flex-wrap gap-6 pt-2">
+          <a id="buy" href="#tokenomics" class="pixel-btn text-xs md:text-sm inline-flex items-center gap-3">
+            <iconify-icon icon="mdi:cart-arrow-down" class="text-lg"></iconify-icon>
+            BUY ON UNISWAP
+          </a>
+          <a href="#tokenomics" class="pixel-btn pixel-btn-ghost text-xs md:text-sm inline-flex items-center gap-3">
+            <iconify-icon icon="mdi:console-line" class="text-lg"></iconify-icon>
+            READ THE LORE
+          </a>
+        </div>
+
+        <!-- Live stats inline -->
+        <div class="grid grid-cols-3 gap-4 pt-4 max-w-xl">
+          <div>
+            <div class="font-tech text-[9px] text-[#b08fd9] tracking-[0.2em] mb-1">SUPPLY</div>
+            <div class="font-led text-2xl text-[#fce0ff]">420.69<span class="text-[#ff6ec7]">B</span></div>
+          </div>
+          <div>
+            <div class="font-tech text-[9px] text-[#b08fd9] tracking-[0.2em] mb-1">TAX</div>
+            <div class="font-led text-2xl text-[#fce0ff]">0<span class="text-[#ff6ec7]">/</span>0</div>
+          </div>
+          <div>
+            <div class="font-tech text-[9px] text-[#b08fd9] tracking-[0.2em] mb-1">CHAIN</div>
+            <div class="font-led text-2xl text-[#fce0ff]">ETH<span class="text-[#ff6ec7]">.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Mascot -->
+      <div class="lg:col-span-5 relative">
+        <!-- Hero banner from repo -->
+        <div class="relative pixel-box-pink p-2 crt-vignette">
+          <img src="ChatGPT_Image_8_mai_2026_15_09_09.webp" alt="Jello on a rooftop watching the ETH tower" class="w-full pixel" />
+          <!-- HUD overlay -->
+          <div class="absolute top-4 left-4 font-pixel text-[8px] text-[#fce0ff] bg-[#1a0d36]/80 border border-[#d4b3ff] px-2 py-1">
+            CAM_03 // ROOFTOP
+          </div>
+          <div class="absolute top-4 right-4 font-pixel text-[8px] text-[#ff9ec8] bg-[#1a0d36]/80 border border-[#ff6ec7] px-2 py-1 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 bg-[#ff6ec7] cursor-blink"></span> REC
+          </div>
+          <div class="absolute bottom-4 left-4 right-4 flex justify-between font-tech text-[10px] text-[#d4b3ff]">
+            <span>03:33:21</span>
+            <span>MOON_PHASE: FULL</span>
+          </div>
+        </div>
+
+        <!-- Floating mascot badge -->
+        <div class="absolute -bottom-8 -left-6 w-28 h-28 md:w-32 md:h-32 pixel-box-violet p-1 float-pixel hidden sm:block">
+          <img src="pp.webp" alt="jello mascot" class="w-full h-full object-cover pixel" />
+        </div>
+
+        <!-- ETH coin -->
+        <div class="absolute -top-6 -right-4 hidden sm:flex w-20 h-20 bg-[#1a0d36] border-4 border-[#d4b3ff] items-center justify-center float-pixel" style="animation-delay:.4s">
+          <iconify-icon icon="mdi:ethereum" class="text-5xl text-[#c9b3ff] eth-coin"></iconify-icon>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="pixel-hr max-w-6xl mx-auto"></div>
+
+  <!-- ========== MANIFESTO ========== -->
+  <section id="manifesto" class="relative z-30 px-4 md:px-10 py-24">
+    <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
+
+      <div class="lg:col-span-5 order-2 lg:order-1">
+        <div class="pixel-box-pink p-2 crt-vignette">
+          <img src="Jello_tw2.webp" alt="terminal: system anomaly detected. jello is awake." class="w-full pixel" />
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 space-y-6 order-1 lg:order-2">
+        <div class="font-pixel text-[10px] text-[#ff6ec7] tracking-[0.3em]">// 01_MANIFESTO</div>
+        <h2 class="font-pixel text-3xl md:text-5xl text-[#fce0ff] glow-pink leading-tight">
+          NO ROADMAP.<br>
+          ONLY <span class="text-[#ff6ec7]">VIBES</span>.
+        </h2>
+
+        <div class="pixel-box-violet p-6 font-led text-lg md:text-xl text-[#d4b3ff] space-y-3 leading-snug">
+          <p><span class="text-[#ff6ec7]">[01]</span> JELLO is a purple stain on the chain. it doesn't promise utility. it promises mood.</p>
+          <p><span class="text-[#ff6ec7]">[02]</span> 0/0 tax. liquidity burned. contract renounced. we walked away from the keys.</p>
+          <p><span class="text-[#ff6ec7]">[03]</span> the only roadmap is the moon, and the moon is already full.</p>
+          <p><span class="text-[#ff6ec7]">[04]</span> if you get it, you get it. if you don't, that's also fine. <span class="text-[#fce0ff]">stay jelly.</span></p>
+        </div>
+
+        <!-- Morse strip easter egg -->
+        <div class="pt-4">
+          <div class="font-tech text-[9px] text-[#b08fd9] tracking-[0.3em] mb-2">// TRANSMISSION_LOG</div>
+          <div class="font-led text-xl text-[#ff9ec8] tracking-[0.15em] glow-pink select-all">
+            .--- . .-.. .-.. ---  /  .. ...  /  .- .-- .- -.- .
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pixel-hr max-w-6xl mx-auto"></div>
+
+  <!-- ========== TOKENOMICS ========== -->
+  <section id="tokenomics" class="relative z-30 px-4 md:px-10 py-24">
+    <div class="max-w-7xl mx-auto">
+
+      <div class="text-center mb-16 space-y-4">
+        <div class="font-pixel text-[10px] text-[#ff6ec7] tracking-[0.3em]">// 02_TOKENOMICS</div>
+        <h2 class="font-pixel text-3xl md:text-5xl text-[#fce0ff] glow-pink">THE NUMBERS</h2>
+        <p class="font-led text-xl text-[#d4b3ff] max-w-xl mx-auto">A fair launch with nothing fancy. Just pixels, supply, and a burned LP.</p>
+      </div>
+
+      <!-- Stat grid -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10 mb-16">
+
+        <!-- Card 1 -->
+        <div class="pixel-box-violet p-6 relative">
+          <div class="absolute -top-4 left-4 bg-[#ff6ec7] text-[#1a0d36] font-pixel text-[9px] px-3 py-1 border-2 border-[#1a0d36]">01</div>
+          <div class="font-tech text-[10px] text-[#b08fd9] tracking-[0.2em] mb-2 mt-2">TOTAL_SUPPLY</div>
+          <div class="font-led text-5xl text-[#fce0ff] glow-lavender leading-none">420.69<span class="text-[#ff6ec7] text-3xl">B</span></div>
+          <div class="font-tech text-xs text-[#d4b3ff] mt-3">fixed. forever. no mint function.</div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="pixel-box-violet p-6 relative">
+          <div class="absolute -top-4 left-4 bg-[#ff6ec7] text-[#1a0d36] font-pixel text-[9px] px-3 py-1 border-2 border-[#1a0d36]">02</div>
+          <div class="font-tech text-[10px] text-[#b08fd9] tracking-[0.2em] mb-2 mt-2">BUY/SELL_TAX</div>
+          <div class="font-led text-5xl text-[#fce0ff] glow-lavender leading-none">0<span class="text-[#ff6ec7] text-3xl">/</span>0</div>
+          <div class="font-tech text-xs text-[#d4b3ff] mt-3">no extraction. ever.</div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="pixel-box-violet p-6 relative">
+          <div class="absolute -top-4 left-4 bg-[#ff6ec7] text-[#1a0d36] font-pixel text-[9px] px-3 py-1 border-2 border-[#1a0d36]">03</div>
+          <div class="font-tech text-[10px] text-[#b08fd9] tracking-[0.2em] mb-2 mt-2">LIQUIDITY</div>
+          <div class="font-led text-5xl text-[#fce0ff] glow-lavender leading-none">100<span class="text-[#ff6ec7] text-3xl">%</span></div>
+          <div class="font-tech text-xs text-[#d4b3ff] mt-3">burned. keys gone. contract renounced.</div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="pixel-box-violet p-6 relative">
+          <div class="absolute -top-4 left-4 bg-[#ff6ec7] text-[#1a0d36] font-pixel text-[9px] px-3 py-1 border-2 border-[#1a0d36]">04</div>
+          <div class="font-tech text-[10px] text-[#b08fd9] tracking-[0.2em] mb-2 mt-2">CHAIN</div>
+          <div class="font-led text-5xl text-[#fce0ff] glow-lavender leading-none flex items-center gap-2">
+            <iconify-icon icon="mdi:ethereum" class="text-[#c9b3ff]"></iconify-icon>ETH
+          </div>
+          <div class="font-tech text-xs text-[#d4b3ff] mt-3">native to ethereum mainnet.</div>
+        </div>
+
+      </div>
+
+      <!-- Contract address card -->
+      <div class="pixel-box-pink p-6 md:p-8 max-w-4xl mx-auto crt-vignette">
+        <div class="flex flex-col md:flex-row md:items-center gap-6 md:gap-8">
+          <div class="flex-shrink-0 flex items-center gap-3">
+            <div class="w-14 h-14 bg-[#1a0d36] border-4 border-[#fce0ff] flex items-center justify-center">
+              <iconify-icon icon="mdi:contract" class="text-3xl text-[#ff6ec7]"></iconify-icon>
+            </div>
+            <div>
+              <div class="font-pixel text-[10px] text-[#ff6ec7] tracking-[0.2em]">CONTRACT</div>
+              <div class="font-tech text-xs text-[#b08fd9]">verified on etherscan</div>
+            </div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="bg-[#0e0521] border-4 border-[#1a0d36] px-4 py-3 font-tech text-sm md:text-base text-[#fce0ff] truncate select-all" id="contractAddr">
+              0x000000000000000000000000000000000000J3110
+            </div>
+          </div>
+          <button id="copyBtn" class="pixel-btn text-[10px] inline-flex items-center gap-2 shrink-0">
+            <iconify-icon icon="mdi:content-copy" class="text-base"></iconify-icon>
+            <span id="copyLabel">COPY</span>
+          </button>
+        </div>
+        <div class="mt-4 font-tech text-[10px] text-[#d4b3ff] tracking-[0.2em] flex items-center gap-2">
+          <span class="w-2 h-2 bg-[#ff6ec7] cursor-blink"></span>
+          ALWAYS VERIFY ON ETHERSCAN BEFORE BUYING. THERE IS ONLY ONE JELLO.
+        </div>
+      </div>
+
+      <!-- Buy buttons row -->
+      <div class="flex flex-wrap justify-center gap-6 mt-12">
+        <a href="#" class="pixel-btn text-xs inline-flex items-center gap-3">
+          <iconify-icon icon="simple-icons:uniswap" class="text-lg"></iconify-icon>
+          UNISWAP
+        </a>
+        <a href="#" class="pixel-btn pixel-btn-ghost text-xs inline-flex items-center gap-3">
+          <iconify-icon icon="mdi:chart-line" class="text-lg"></iconify-icon>
+          DEXSCREENER
+        </a>
+        <a href="#" class="pixel-btn pixel-btn-ghost text-xs inline-flex items-center gap-3">
+          <iconify-icon icon="mdi:ethereum" class="text-lg"></iconify-icon>
+          ETHERSCAN
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="pixel-hr max-w-6xl mx-auto"></div>
+
+  <!-- ========== COMMUNITY ========== -->
+  <section id="community" class="relative z-30 px-4 md:px-10 py-24">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="grid lg:grid-cols-12 gap-12 items-center mb-16">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="font-pixel text-[10px] text-[#ff6ec7] tracking-[0.3em]">// 03_COMMUNITY</div>
+          <h2 class="font-pixel text-3xl md:text-5xl text-[#fce0ff] glow-pink leading-tight">
+            JOIN THE<br>
+            <span class="text-[#ff6ec7]">JELLY</span> SWARM
+          </h2>
+          <p class="font-led text-xl text-[#d4b3ff] max-w-xl">
+            no admins. no shillers. just a bunch of purple ghosts watching the same moon and posting cursed pixel art.
+          </p>
+        </div>
+        <div class="lg:col-span-5">
+          <div class="pixel-box-violet p-2">
+            <img src="Jello_tw1.webp" alt="jello at the portal" class="w-full pixel" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Social pixel cards -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <a href="#" class="group pixel-box-violet p-6 hover:bg-[#ff6ec7] transition-colors block">
+          <iconify-icon icon="mdi:twitter" class="text-4xl text-[#ff6ec7] group-hover:text-[#1a0d36] mb-3"></iconify-icon>
+          <div class="font-pixel text-xs text-[#fce0ff] group-hover:text-[#1a0d36] mb-1">TWITTER</div>
+          <div class="font-tech text-xs text-[#b08fd9] group-hover:text-[#1a0d36]">@jelloeth</div>
+        </a>
+        <a href="#" class="group pixel-box-violet p-6 hover:bg-[#ff6ec7] transition-colors block">
+          <iconify-icon icon="mdi:telegram" class="text-4xl text-[#ff6ec7] group-hover:text-[#1a0d36] mb-3"></iconify-icon>
+          <div class="font-pixel text-xs text-[#fce0ff] group-hover:text-[#1a0d36] mb-1">TELEGRAM</div>
+          <div class="font-tech text-xs text-[#b08fd9] group-hover:text-[#1a0d36]">t.me/jelloeth</div>
+        </a>
+        <a href="#" class="group pixel-box-violet p-6 hover:bg-[#ff6ec7] transition-colors block">
+          <iconify-icon icon="mdi:discord" class="text-4xl text-[#ff6ec7] group-hover:text-[#1a0d36] mb-3"></iconify-icon>
+          <div class="font-pixel text-xs text-[#fce0ff] group-hover:text-[#1a0d36] mb-1">DISCORD</div>
+          <div class="font-tech text-xs text-[#b08fd9] group-hover:text-[#1a0d36]">/jelloeth</div>
+        </a>
+        <a href="#" class="group pixel-box-violet p-6 hover:bg-[#ff6ec7] transition-colors block">
+          <iconify-icon icon="mdi:web" class="text-4xl text-[#ff6ec7] group-hover:text-[#1a0d36] mb-3"></iconify-icon>
+          <div class="font-pixel text-xs text-[#fce0ff] group-hover:text-[#1a0d36] mb-1">JELLO.ETH</div>
+          <div class="font-tech text-xs text-[#b08fd9] group-hover:text-[#1a0d36]">resolve on ENS</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="relative z-30 mt-16 border-t-4 border-[#d4b3ff] bg-[#0e0521]">
+    <div class="max-w-7xl mx-auto px-4 md:px-10 py-10 flex flex-col md:flex-row gap-6 items-center justify-between">
+      <div class="flex items-center gap-4">
+        <img src="pp.webp" alt="jello" class="w-12 h-12 pixel border-2 border-[#d4b3ff]" />
+        <div>
+          <div class="font-pixel text-xs text-[#fce0ff]">JELLO.ETH</div>
+          <div class="font-tech text-[10px] text-[#b08fd9] tracking-[0.2em]">SYSTEM ANOMALY :: 2026</div>
+        </div>
+      </div>
+
+      <div class="font-tech text-[10px] text-[#b08fd9] tracking-[0.2em] text-center">
+        $JELLO IS A MEMECOIN WITH NO INTRINSIC VALUE OR EXPECTATION OF FINANCIAL RETURN.<br>
+        DYOR. STAY JELLY.
+      </div>
+
+      <div class="flex items-center gap-4 font-pixel text-[8px] text-[#d4b3ff]">
+        <span>v0.001</span>
+        <span class="text-[#ff6ec7]">◆</span>
+        <span>BUILT ON</span>
+        <iconify-icon icon="mdi:ethereum" class="text-lg text-[#c9b3ff]"></iconify-icon>
+      </div>
+    </div>
+  </footer>
+
+<script>
+  // Generate starfield
+  (function() {
+    const field = document.getElementById('starfield');
+    if (!field) return;
+    const count = 80;
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      const top = Math.random() * 100;
+      const left = Math.random() * 100;
+      const delay = (Math.random() * 3).toFixed(2);
+      const big = Math.random() < 0.18 ? ' big' : '';
+      html += `<div class="star${big}" style="top:${top}%;left:${left}%;animation-delay:${delay}s"></div>`;
+    }
+    field.innerHTML = html;
+  })();
+
+  // Copy contract
+  const copyBtn = document.getElementById('copyBtn');
+  const copyLabel = document.getElementById('copyLabel');
+  const addr = document.getElementById('contractAddr');
+  if (copyBtn && addr) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(addr.textContent.trim());
+        copyLabel.textContent = 'COPIED';
+        copyBtn.style.background = '#d4b3ff';
+        setTimeout(() => {
+          copyLabel.textContent = 'COPY';
+          copyBtn.style.background = '';
+        }, 1400);
+      } catch (e) {
+        copyLabel.textContent = 'ERR';
+      }
+    });
+  }
+</script>
+</body>
+</html>
